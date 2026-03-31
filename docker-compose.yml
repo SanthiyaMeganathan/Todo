@@ -1,0 +1,13 @@
+version: '3.8'
+
+services:
+  todo-app:
+    build: .
+    ports:
+      - "3000:5000"
+    environment:
+      - FLASK_ENV=production
+    volumes:
+      # This volume maps your local 'instance' folder to the container's 'instance' folder
+      # so your SQLite database won't be deleted when the container restarts.
+      - ./instance:/app/instance

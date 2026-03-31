@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Todo List</title>
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css')}}" />
+    </head>
+
+    <body>
+        <div class="sidebar">
+            <h2>Lists</h2>
+            <form class="add-category" action="{{ url_for('add_list') }}" method="POST">
+                <input placeholder="Add List" name="list_name" required />
+                <button>+</button>
+            </form>
+
+            {% for l in all_lists %}
+            <div class="category-item">
+                <form class="category-list" action="{{ url_for('view_list', list_name=l.name) }}" method="GET">
+                    <button {% if l.name == current_list.name %} style="font-weight: bold;color: orange;" {% endif %}>
+                        {{ l.name }}
+                    </button>
+                </form>
+                <form class="delete-category-form" action="{{ url_for('delete_list', list_name=l.name) }}" method="POST">
+                    <button type="submit" class="delete-category-btn">✕</button>
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="main-content">
+            <h1>{{ current_list.name }} Tasks</h1>
+
+            <form
+                class="input-container"
+                action="{{ url_for('view_list', list_name=current_list.name) }}"
+                method="POST"
+            >
+                <input placeholder="Enter your todo" name="todo" required />
+                <button>+</button>
+            </form>
+
+            <div class="todo-list">
+                {% for item in tasks %}
+                <div class="todo-item">
+                    <input type="checkbox" id="edit-toggle-{{ item.id }}" class="edit-toggle-check" style="display: none;">
+
+                    <div class="item-main-content">
+                        <form action="{{ url_for('checked', task_id=item.id) }}" method="POST">
+                            <input type="checkbox"
+                                {% if item.checked %} checked {% endif %}
+                                onChange="this.form.submit()"/>
+                        </form>
+
+                        <span class="task-text {% if item.checked %}checked-text{% endif %}">
+                            {{ item.content }}
+                        </span>
+
+                        <form class="edit-nojs-form" action="{{ url_for('edit', task_id=item.id) }}" method="POST">
+                            <input type="text" name="content" value="{{ item.content }}" required>
+                            <button type="submit" class="save-btn">Save</button>
+                            <label for="edit-toggle-{{ item.id }}" class="cancel-btn">Cancel</label>
+                        </form>
+                    </div>
+
+                    <div class="item-actions">
+                        <label for="edit-toggle-{{ item.id }}" class="edit-btn-label">Edit</label>
+
+                        <form action="{{ url_for('delete', task_id=item.id) }}" method="POST" style="display: inline;">
+                            <button class="delete-btn">Delete</button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </body>
+</html>
